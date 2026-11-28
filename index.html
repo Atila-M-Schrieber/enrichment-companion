@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ebece6">
+<title>Enrichment Premium™ Companion</title>
+<style>
+:root {
+  color-scheme: light;
+  --housing: #ebece6;
+  --faceplate: #f8f8f2;
+  --ink: #252d29;
+  --muted: #52615a;
+  --rule: #c9cec3;
+  --instrument: #243b33;
+  --instrument-hover: #355045;
+  --maximum: 72rem;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--housing); color: var(--ink); font: 1rem/1.5 "Aptos", "Liberation Sans", sans-serif; }
+button, input, select { font: inherit; }
+button, summary, select { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 2px solid #2b624f; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.masthead { border-bottom: 1px solid var(--rule); }
+.masthead-inner, main, footer { width: min(calc(100% - 3rem), var(--maximum)); margin: auto; }
+.masthead-inner { min-height: 4.4rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.brand { display: flex; align-items: center; gap: .75rem; font-weight: 700; letter-spacing: -.035em; }
+.brand-mark { width: 1.65rem; height: 1.65rem; border: 2px solid currentColor; border-radius: 50%; position: relative; }
+.brand-mark::after { content: ""; position: absolute; inset: 50% 3px 3px; background: currentColor; border-radius: 0 0 1rem 1rem; }
+.mono, dt, .link-status, .specimen, .module-label { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
+.link-status { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .77rem; text-align: right; }
+.link-status::before { content: ""; width: .47rem; height: .47rem; border-radius: 50%; background: #78847b; flex: none; }
+.link-status.online::before { background: #4b785b; }
+main { padding: 3.2rem 0 1.55rem; }
+.heading { display: flex; justify-content: space-between; gap: 1.3rem; align-items: end; margin-bottom: 1.25rem; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.55rem); line-height: 1; letter-spacing: -.066em; font-weight: 650; }
+h2 { font-size: 1.38rem; line-height: 1.22; letter-spacing: -.035em; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: .42rem; }
+button { min-height: 2.6rem; padding: .5rem .95rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--faceplate); color: var(--ink); font-weight: 650; }
+button:hover:enabled { background: #e3e8dc; }
+button.primary { color: #fff; background: var(--instrument); border-color: var(--instrument); }
+button.primary:hover:enabled { background: var(--instrument-hover); }
+.notice { color: var(--muted); font-size: .91rem; }
+.notice:not(:empty) { min-height: 1.6rem; margin-bottom: .7rem; }
+.notice.error { color: #852f29; }
+.dashboard { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); border: 1px solid var(--rule); background: var(--faceplate); }
+.module { padding: clamp(1.2rem, 3vw, 2.4rem); min-width: 0; }
+.module + .module { border-left: 1px solid var(--rule); }
+.module-label { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.device-profile { display: grid; grid-template-columns: clamp(6.2rem, 17vw, 10.25rem) 1fr; align-items: center; gap: clamp(.9rem, 2.4vw, 1.7rem); margin: 1.45rem 0 1.6rem; }
+.track { aspect-ratio: 1; position: relative; display: grid; place-items: center; border-radius: 50%; background: #e1e6db; border: 1px solid var(--rule); }
+.track::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: conic-gradient(from 90deg, #486457 0deg 180deg, #bec7b8 180deg 360deg); }
+.track[data-tier="LOCAL"]::before { background: #486457; }
+.track::after { content: ""; position: absolute; inset: 20%; border-radius: 50%; border: 1px solid #aeb9ad; background: var(--faceplate); }
+.track[data-tier="—"]::before { background: #bec7b8; }
+.track-orbit { position: absolute; z-index: 1; inset: 0; transform: rotate(180deg); }
+.track-ball { position: absolute; width: 9%; height: 9%; border-radius: 50%; background: #f5f5e8; top: 13%; left: 50%; translate: -50% -50%; }
+.track[data-tier="TRIAL_180_DEG"] .track-orbit { animation: trial-roll 4.4s ease-in-out infinite alternate; }
+.completion .track-orbit { animation: full-roll 2.8s linear; }
+.track[data-tier="—"] .track-ball { visibility: hidden; }
+@keyframes trial-roll {
+  from { transform: rotate(112deg); }
+  to { transform: rotate(248deg); }
+}
+@keyframes full-roll {
+  from { transform: rotate(180deg); }
+  to { transform: rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track[data-tier="TRIAL_180_DEG"] .track-orbit, .completion .track-orbit { animation: none; }
+}
+.indicator { z-index: 2; width: .7rem; height: .7rem; border-radius: 50%; background: var(--pinhole, #c4cbc0); }
+.device-profile h2 { margin-bottom: .38rem; }
+.profile-label { color: var(--muted); font-size: .86rem; }
+dl { margin: 0; }
+.telemetry { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.telemetry div { border-top: 1px solid var(--rule); padding: .65rem 0 .5rem; min-width: 0; }
+dt { font-size: .72rem; letter-spacing: .02em; color: var(--muted); }
+dd { margin: .16rem 0 0; overflow-wrap: anywhere; }
+.scan-module { display: flex; flex-direction: column; }
+.scan-module h2 { margin-top: .45rem; }
+.scan-copy { color: var(--muted); font-size: .91rem; margin-top: .55rem; max-width: 34ch; }
+.readout { margin: 1.2rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 1rem 0; }
+.readout-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .42rem; }
+#percent { color: var(--muted); font-size: .8rem; }
+progress { appearance: none; display: block; width: 100%; height: 8px; border: 0; color: #506e5c; background: #e1e5db; }
+progress::-webkit-progress-bar { background: #e1e5db; }
+progress::-webkit-progress-value { background: #506e5c; }
+progress::-moz-progress-bar { background: #506e5c; }
+#scan-message { margin-top: .68rem; min-height: 1.3rem; font-size: .85rem; color: var(--muted); }
+.pace-cue:not(:empty) { margin-top: .65rem; font-size: 1.2rem; line-height: 1.25; font-weight: 700; }
+.pace-cue:not(:empty) + #scan-message { margin-top: .25rem; }
+.demo-fixture button[aria-pressed="true"] { border-color: var(--instrument); box-shadow: inset 0 -2px var(--instrument); }
+.service-access { margin-bottom: .75rem; }
+.service-access p { margin-bottom: .5rem; font-size: .85rem; }
+#result[data-outcome="negative"] { color: #852f29; }
+#result[data-outcome="genuine"] { color: #345475; }
+.scan-module .actions { margin-top: auto; }
+.demo-fixture { border-top: 1px solid var(--rule); margin-top: .9rem; padding-top: .75rem; display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; }
+.demo-fixture label { font-size: .8rem; }
+select, input { border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); background: var(--faceplate); min-height: 2.45rem; padding: .4rem .65rem; }
+.specimen { font-size: .8rem; }
+.release-panel, .completion { background: #e0e9de; border: 1px solid #a8b7a9; }
+.release-panel { margin-bottom: 1rem; padding: clamp(1rem, 3vw, 2rem); }
+.release-panel h2, .completion h2 { width: fit-content; }
+.release-panel p { margin-top: .45rem; }
+#combination { font-size: clamp(1.2rem, 4vw, 1.85rem); font-weight: 700; white-space: pre-line; overflow-wrap: anywhere; }
+.release-panel button { margin-top: 1rem; }
+.completion { padding: clamp(2rem, 8vw, 5rem) 1rem; text-align: center; }
+.completion .track { width: clamp(7rem, 24vw, 11rem); margin: 0 auto 1.6rem; }
+.completion .track-angle { z-index: 2; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; }
+.completion h2 { margin-inline: auto; font-size: clamp(2rem, 6vw, 3.55rem); }
+.completion p { margin-top: .5rem; }
+.completion p + p { color: var(--muted); }
+footer { padding: .75rem 0 2rem; }
+details > summary { color: var(--muted); width: max-content; font-size: .85rem; padding-block: .4rem; }
+.system { margin-top: .6rem; }
+.system h2 { margin-bottom: .65rem; font-size: 1.1rem; }
+.system .back { margin-bottom: .65rem; }
+.system-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.15rem; font-size: .8rem; margin-bottom: .65rem; }
+.system-meta div { display: flex; gap: .5rem; align-items: baseline; }
+.terminal { color: #e5ebe4; background: #282f2b; padding: .9rem; border-radius: 3px; font: .82rem/1.5 "IBM Plex Mono", "DejaVu Sans Mono", monospace; height: 13rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+form { display: flex; gap: .45rem; margin-top: .6rem; }
+form input { min-width: 0; flex: 1; }
+.legal { margin-bottom: .7rem; font-size: .78rem; color: var(--muted); }
+@media (max-width: 750px) {
+  main { padding-top: 2rem; }
+  .heading { flex-direction: column; align-items: start; }
+  .dashboard { grid-template-columns: 1fr; }
+  .module + .module { border-left: 0; border-top: 1px solid var(--rule); }
+}
+@media (max-width: 400px) {
+  .masthead-inner, main, footer { width: calc(100% - 1.5rem); }
+  .brand { gap: .45rem; }
+  .masthead-inner { min-height: 3.7rem; }
+  button { padding-inline: .68rem; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Enrichment Premium™</div>
+    <span id="link-status" class="link-status">Offline</span>
+  </div>
+</header>
+<main>
+  <div class="heading">
+    <h1>Companion</h1>
+    <div class="actions" aria-label="Device connection">
+      <button id="ble" type="button">Bluetooth</button>
+      <button id="demo" type="button">Open demo</button>
+      <button id="disconnect" type="button" hidden>Disconnect</button>
+    </div>
+  </div>
+  <p id="notice" class="notice" role="status">Connect over Bluetooth or open the demo.</p>
+  <section id="ownership" class="release-panel" hidden aria-labelledby="release-title">
+    <h2 id="release-title" tabindex="-1" aria-describedby="combination">Locking code released</h2>
+    <p id="combination" class="mono"></p>
+    <p>Set the rings from top to bottom to open the lock. Then remove both limiters from the track.</p>
+    <button id="confirm-limiters" class="primary" type="button">Both limiters removed</button>
+  </section>
+  <div class="dashboard" id="dashboard">
+    <section class="module" aria-labelledby="device-status-label">
+      <div id="device-status-label" class="module-label">Device status</div>
+      <div class="device-profile">
+        <div class="track" id="track" data-tier="—" aria-hidden="true"><span class="track-orbit"><span class="track-ball"></span></span><span id="indicator" class="indicator"></span></div>
+        <div><h2 id="device-name">Enrichment Premium</h2><p id="entitlement" class="profile-label">Awaiting device</p></div>
+      </div>
+      <dl class="telemetry">
+        <div><dt>Kinetic entitlement</dt><dd id="kinetic">—</dd></div>
+        <div><dt>Battery</dt><dd id="battery">—</dd></div>
+      </dl>
+    </section>
+    <section class="module scan-module" aria-labelledby="scan-title">
+      <div class="module-label">Capsule verification</div>
+      <h2 id="scan-title">Botanical authenticity</h2>
+      <p id="scan-copy" class="scan-copy">Seat a capped sample in the well.</p>
+      <div class="readout">
+        <div class="readout-head">
+          <strong id="result" aria-live="polite">Awaiting sample</strong><span id="percent" class="mono">0%</span>
+        </div>
+        <progress id="progress" aria-label="Scan progress" max="100" value="0"></progress>
+        <p id="pace-cue" class="pace-cue" role="status"></p>
+        <p id="scan-message" role="status">Connect a device to run a scan.</p>
+      </div>
+      <div class="actions">
+        <button id="scan" class="primary" type="button" disabled>Run Botanical Scan</button>
+      </div>
+      <div class="demo-fixture" id="demo-fixture" hidden>
+        <label for="capsule">Demo capsule</label>
+        <select id="capsule" class="specimen">
+          <option value="REF-0">REF-0</option>
+          <option value="REF-1">REF-1</option>
+        </select>
+        <button id="shake-slow" type="button" aria-pressed="false" hidden disabled>Shake slowly</button>
+        <button id="shake-fast" type="button" aria-pressed="false" hidden disabled>Shake faster</button>
+      </div>
+    </section>
+  </div>
+  <section id="completion" class="completion" hidden aria-labelledby="completion-title">
+    <div class="track" data-tier="LOCAL" aria-hidden="true">
+      <span class="track-orbit"><span class="track-ball"></span></span>
+      <span class="track-angle">360°</span>
+    </div>
+    <h2 id="completion-title" tabindex="-1">Congratulations</h2>
+    <p>Local ownership restored. The full track is yours.</p>
+    <p>Customer satisfaction pending feline review.</p>
+  </section>
+</main>
+<footer>
+  <details id="system-details">
+    <summary>System &amp; Legal</summary>
+    <section id="system-record" class="system" aria-labelledby="system-record-title">
+      <h2 id="system-record-title" tabindex="-1">Device record</h2>
+      <dl class="system-meta">
+        <div><dt>Board temperature</dt><dd id="temperature">—</dd></div>
+        <div><dt>Uptime at last refresh</dt><dd id="uptime">—</dd></div>
+        <div><dt>firmware_build</dt><dd id="build">—</dd></div>
+        <div><dt>access_tier</dt><dd id="tier">—</dd></div>
+      </dl>
+      <p class="legal">Device activity is kept with the trial record.</p>
+      <div class="actions">
+        <button id="refresh" type="button" disabled>Refresh status</button>
+        <button id="open-service" type="button" data-system-page="service">Service &amp; diagnostics</button>
+      </div>
+    </section>
+    <section id="system-service" class="system" aria-labelledby="system-service-title" hidden>
+      <button class="back" type="button" data-system-page="record">Back to device record</button>
+      <h2 id="system-service-title" tabindex="-1">Service &amp; diagnostics</h2>
+      <div id="service-access" class="service-access" hidden>
+        <p>Lift out the capsule before plugging the USB-C cable into the well.</p>
+        <button id="usb" type="button">USB Serial</button>
+      </div>
+      <div class="system-meta" id="demo-settings" hidden>
+        <label for="demo-transport">Demo interface</label>
+        <select id="demo-transport"><option value="2">BLE GATT</option><option value="1">USB Serial</option></select>
+      </div>
+      <p class="legal">Open a service session to view the device transcript and send commands.</p>
+      <button id="open-console" type="button" data-system-page="console">Open device session</button>
+    </section>
+    <section id="system-console" class="system" aria-labelledby="system-console-title" hidden>
+      <button class="back" type="button" data-system-page="service">Back to service &amp; diagnostics</button>
+      <h2 id="system-console-title" tabindex="-1">Device console</h2>
+      <pre id="terminal" class="terminal" aria-label="Device console" tabindex="0">Device console ready.</pre>
+      <form id="console-form">
+        <input id="command" class="mono" aria-label="Device command" maxlength="155" placeholder="Type a command, such as help" autocomplete="off" spellcheck="false" disabled>
+        <button id="send" type="submit" disabled>Send</button>
+      </form>
+    </section>
+  </details>
+</footer>
+<script>
+"use strict";
+
+const config = {"device": "Enrichment Premium", "gatt": {"service": "57b50000-9ae1-4d26-85c5-c42dcba10000", "command": "57b50001-9ae1-4d26-85c5-c42dcba10000", "output": "57b50002-9ae1-4d26-85c5-c42dcba10000", "access": "57b50003-9ae1-4d26-85c5-c42dcba10000", "diag": "57b50004-9ae1-4d26-85c5-c42dcba10000", "certs": "57b50005-9ae1-4d26-85c5-c42dcba10000", "audit": "57b50006-9ae1-4d26-85c5-c42dcba10000"}};
+const demoWasm = "AGFzbQEAAAABNwlgA39/fwBgAn9/AX9gAn9/AGAEf39/fwBgAX8AYAV/f39/fwBgAX8Bf2AGf39/f39/AGAAAX8CFQEDZW52DWRldmljZV9vdXRwdXQAAgMqKQMEAAICAgMCBQAAAAMAAQACAgEEBAQGAgIEAgIAAgcIBAAABAIEBgQIBAUBcAECAgUDAQACBggBfwFB4KYECwdcCgZtZW1vcnkCAAVpbnB1dAAgBWJlZ2luACEGbW90aW9uACMHY29ubmVjdAAkBGZlZWQAJQx3cml0ZV9hY2Nlc3MAJglyZWFkX2F0dHIAJwR0aWNrACgDcmdiACkJBwEAQQELASIK4j8pSQAgAEEANgIwIAAgAzYCCCAAIAI2AgQgACABNgIAIABCADcCOCAAQgA3AgwgAEIANwJAIABCADcCSCAAQQA2AlAgABCCgICAAAtLACAAQQA2AiwgAEIANwJgIABBADoAXCAAQgA3AiQgAEEAOgBqIABBADsBWiAAQQA7AWggAEEANgFWIABBADoAVCAAIAAoAgg2AiALswEBBH8jgICAgABBgARrIgMkgICAgAACQANAIAItAAAiBEUNAUEAIQUgA0EAOgAAAkADQCAEQf8BcSIGRQ0BIAZBCkYNAQJAIAVBAWoiBkH/A0sNACADIAZqQQA6AAAgAyAFaiAEOgAAIAYhBQsgAkEBaiICLQAAIQQMAAsLIAAoAgQgASADIAAoAgARgICAgACAgICAACACIAItAABBAEdqIQIMAAsLIANBgARqJICAgIAACz8BAn8CQCAAKAIIIgJBAWoiAyAAKAIETw0AIAAgAzYCCCAAKAIAIAJqIAE6AAAgACgCACAAKAIIakEAOgAACws2ACAAKAIEIAFBgIiAgAAgACgCABGAgICAAICAgIAAAkAgAC0AaUEBRw0AIAAgARCGgICAAAsLPAAgACgCBCABQcCcgIAAIAAoAgARgICAgACAgICAACAAKAIEIAFB8JyAgAAgACgCABGAgICAAICAgIAAC5MGAQF/I4CAgIAAQRBrIgQkgICAgAAgBEEANgIMIAQgAzYCCCAEIAI2AgQCQCADRQ0AIAJBADoAAAsgAC0AZiEDAkACQCABDQAgBEEEakHeiYCAAEHJiYCAACADQQFxGxCIgICAAAwBCwJAIANBAXENACAEQQRqQaCagIAAEIiAgIAADAELAkACQAJAIAFBf2oOAgABAgsCQAJAIAAtAFBBAUcNACAEQQRqQaGVgIAAIAAuATggAC4BOiAALgE8EImAgIAAIARBBGpBy5SAgAAgACgCQCAAKAJEIAAoAkgQiYCAgAAMAQsgBEEEakGfmICAABCIgICAAAsgBEEEakHDmICAABCIgICAACAEQQRqQYKYgIAAQcqWgIAAIAAtAGgbEIiAgIAAIARBBGpBhZWAgAAQiICAgAAgBEEEaiAALQBUIAAvAVYQioCAgAACQCAEKAIMIgJBAWoiAyAEKAIITw0AIAQoAgQiASACakEKOgAAIAQgAzYCDCABIANqQQA6AAALIARBBGpB8JSAgAAgACgCKBCLgICAAAwCCyAEQQRqQa2UgIAAQQBBAyAALQBnGxCLgICAAEFcIQADQCAARQ0CIARBBGogAEH0moCAAGooAgAQiICAgAAgBEEEakGalICAABCIgICAACAEQQRqIABB+JqAgABqKAIAEIiAgIAAIARBBGpB2pSAgAAQiICAgAAgBEEEaiAAQfyagIAAaigCABCIgICAACAEQQRqQfaUgIAAEIiAgIAAIARBBGpBwNzUuwZBARCMgICAACAEQQRqQZGVgIAAEIiAgIAAIARBBGpB9JqAgAAQiICAgAACQCAEKAIMIgJBAWoiAyAEKAIITw0AIAQoAgQiASACakEKOgAAIAQgAzYCDCABIANqQQA6AAALIABBDGohAAwACwsgBEEEakHxmICAABCIgICAACAEQQRqQZuZgIAAEIiAgIAAIARBBGpB/JmAgAAQiICAgAAgBEEEakHOmYCAABCIgICAACAEQQRqQYiWgIAAEIiAgIAACyAEQRBqJICAgIAACycBAX8CQANAIAEsAAAiAkUNASAAIAIQhICAgAAgAUEBaiEBDAALCwtfACAAIAEQiICAgAAgACACQegHQQMQjYCAgAAgAEGFloCAABCIgICAACAAIANB6AdBAxCNgICAACAAQYWWgIAAEIiAgIAAIAAgBEHoB0EDEI2AgIAAIABBChCEgICAAAtQAAJAAkAgAQ0AQe2MgIAAIQEMAQsgAEH8k4CAAEGHlICAACABQQFGGxCIgICAACAAIAJBCkEBEI2AgIAAQfKTgIAAIQELIAAgARCIgICAAAsiACAAIAEQiICAgAAgACACQQEQjICAgAAgAEEKEISAgIAAC6sBAQR/I4CAgIAAQRBrIgMkgICAgABBACEEA0AgA0EGaiAEaiABIAFBCm4iBUEKbGtBMHI6AAAgBEEBaiEEIAFBCUshBiAFIQEgBg0ACyAEIQEDQAJAIAEgAkkNACADQQZqQX9qIQECQANAIARFDQEgACABIARqLAAAEISAgIAAIARBf2ohBAwACwsgA0EQaiSAgICAAA8LIABBMBCEgICAACABQQFqIQEMAAsLUgEBfwJAIAFBf0oNACAAQS0QhICAgAALIAAgASABQR91IgRzIARrIgEgAm4iBEEBEIyAgIAAIABBLhCEgICAACAAIAEgBCACbGsgAxCMgICAAAt+AAJAIAJByYmAgAAQj4CAgAANACACQd6JgIAAEI+AgIAADQAgACgCBCABQYqQgIAAIAAoAgARgICAgACAgICAAA8LIAAgAkHeiYCAABCPgICAACICOgBmIAAoAgRBA0HRiYCAAEG8iYCAACACGyAAKAIAEYCAgIAAgICAgAALPwECfwJAA0AgAS0AACECIAAtAAAiA0UNASADIAJB/wFxRw0BIAFBAWohASAAQQFqIQAMAAsLIAMgAkH/AXFGC5AQAQN/I4CAgIAAQbAFayIDJICAgIAAAkADQAJAIAItAAAiBEEgRg0AIARBCUcNAgsgAkEBaiECDAALC0EAIQUCQANAIARB/wFxRQ0BIAVBnwFPDQEgA0GQBGogBWogBDoAACACIAVqQQFqLQAAIQQgBUEBaiEFDAALCwJAA0AgBUUNAQJAAkAgA0GQBGogBWoiBEF/ai0AACICQSBGDQAgAkEJRw0BCyAFQX9qIQUMAQsLIARBADoAAAJAIANBkARqQeiJgIAAEI+AgIAARQ0AIAAoAgQgAUGAm4CAACAAKAIAEYCAgIAAgICAgAAgAC0AZkEBRw0BIAAoAgQgAUHgm4CAACAAKAIAEYCAgIAAgICAgAAMAQsCQAJAIANBkARqQe2JgIAAEI+AgIAADQAgA0GQBGpBoomAgAAQj4CAgABFDQELIAAgARCRgICAAAwBCwJAIANBkARqQa+JgIAAEI+AgIAARQ0AIAAgARCSgICAAAwBCwJAIANBkARqQfeJgIAAEI+AgIAARQ0AIAAoAgQgAUHkiICAACAAKAIAEYCAgIAAgICAgAAMAQsCQAJAIANBkARqQYSKgIAAEI+AgIAADQAgA0GQBGpBqoqAgAAQj4CAgABFDQELIAAoAgQgAUHRiYCAAEG8iYCAACAALQBmGyAAKAIAEYCAgIAAgICAgAAMAQsCQCADQZAEakGqioCAABCTgICAACIFRQ0AIAAgASAFEI6AgIAADAELAkAgA0GQBGpBo4qAgAAQj4CAgABFDQAgA0EAOgAAIANCMDcCiAQgAyADNgKEBCADQYQEakHllICAABCIgICAACADQYQEaiAAKAIMQQEQjICAgAAgACgCBCABIAMgACgCABGAgICAAICAgIAADAELAkAgA0GQBGpB3IiAgAAQj4CAgABFDQAgA0EAOgAAIANCMDcCiAQgAyADNgKEBCADQYQEakHVk4CAABCIgICAACAAIAAoAjAiBUEBajYCMCADQYQEaiAFQZoDakEGEIyAgIAAIAAoAgQgASADIAAoAgARgICAgACAgICAACAAKAIEIAFBm4+AgAAgACgCABGAgICAAICAgIAADAELAkAgA0GQBGpBmoqAgAAQk4CAgAAiBUUNAAJAIAUtAAANACAAKAIEIAFBqY2AgAAgACgCABGAgICAAICAgIAADAILAkAgAC0AWiIFIAFxRQ0AIAAoAgQgAUH0kICAACAAKAIAEYCAgIAAgICAgAAMAgsgACAFIAFyOgBaIAAgAUECRkECdGogACgCCDYCFCAAKAIEIAFB1JKAgAAgACgCABGAgICAAICAgIAADAELAkAgA0GQBGpB/4mAgAAQj4CAgABFDQACQCAALQBoQQFHDQAgACgCBCABQeGRgIAAIAAoAgARgICAgACAgICAAAwCCwJAIAAtAGRBAUcNACAAKAIEIAFB946AgAAgACgCABGAgICAAICAgIAADAILIABBAToAZCAAQQA6AFsgACAAKAIINgIcIAAoAgRBA0GqjICAACAAKAIAEYCAgIAAgICAgAAgABCUgICAACAAEJWAgIAADAELAkAgA0GQBGpBlImAgAAQj4CAgABFDQAgABCCgICAACAAKAIEQQNBwIyAgAAgACgCABGAgICAAICAgIAAIAAgAUHJiYCAABCOgICAACAAQQMQkYCAgAAMAQsCQCADQZAEakHyiYCAABCTgICAAEUNACAAKAIEIAFBr46AgAAgACgCABGAgICAAICAgIAADAELAkAgA0GQBGpBtYmAgAAQj4CAgABFDQAgACgCBCABQeSTgIAAIAAoAgARgICAgACAgICAACAAQQI6AFggACAAKAIINgIgDAELAkAgA0GQBGpBv4iAgAAQj4CAgABFDQAgAC0AaUEBRw0AIAAoAgQgAUH7ioCAACAAKAIAEYCAgIAAgICAgAAgAEEEOgBYIAAgACgCCDYCIAwBCwJAAkAgA0GQBGpBlYqAgAAQj4CAgAANACADQZAEakGpiYCAABCPgICAAA0AIANBkARqQYuKgIAAEI+AgIAARQ0BCwJAIAAtAGYNACAAKAIEIAFBoJqAgAAgACgCABGAgICAAICAgIAADAILIABBA0ECQQEgA0GQBGpBqYmAgAAQj4CAgAAbIANBkARqQYuKgIAAEI+AgIAAGyADQYAEEIeAgIAAIAAgASADEIOAgIAADAELAkAgA0GQBGpBr4qAgAAQk4CAgAAiBUUNAAJAIAAtAGYNACAAKAIEIAFBoJqAgAAgACgCABGAgICAAICAgIAADAILAkAgBUH0moCAABCPgICAAA0AIAAoAgQgAUGzkoCAACAAKAIAEYCAgIAAgICAgAAMAgsgAEEBOgBnIAAoAgQgAUGDjoCAACAAKAIAEYCAgIAAgICAgAAgABCWgICAAAwBCwJAIANBkARqQYeJgIAAEJOAgIAAIgVFDQACQCAALQBmDQAgACgCBCABQaCagIAAIAAoAgARgICAgACAgICAAAwCCwJAIAVBr5yAgAAQj4CAgAANACAAKAIEIAFBj5KAgAAgACgCABGAgICAAICAgIAADAILIABBADoAZCAAQQE6AGggACgCBCABQYmNgIAAIAAoAgARgICAgACAgICAACAAKAIEQQNBp4uAgAAgACgCABGAgICAAICAgIAAIAAQloCAgAAMAQsgACgCBCABQdyPgIAAIAAoAgARgICAgACAgICAAAsgA0GwBWokgICAgAAL8QQBBH8jgICAgABBgANrIgIkgICAgAAgAkEAOgBAIAJCwAI3AjggAiACQcAAajYCNCACQTRqQaGUgIAAEIiAgIAAAkACQCAALQBSQQFHDQAgAkE0aiAALwFOQegHQQMQjYCAgAAMAQsgAkE0akGljYCAABCIgICAAAsgAkE0akH1lYCAABCIgICAAAJAAkAgAC0AUUEBRw0AIAJBNGogAC4BTEHkAEECEI2AgIAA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BCADIABBemw2AhAgAyABOwEGIAMgAUEHbDYCDEHwoYCAACADQQRqEJyAgIAAIANBIGokgICAgAALEABB8KGAgAAgABCFgICAAAs3AAJAIAFBoAFLDQBBqJ+AgABBgJ6AgAAgAEECRhtB8KGAgAAgAEHQoICAACABQQAQn4CAgAALCyEAQQBBADoA76GAgABB8KGAgAAgAEHQoICAABCOgICAAAs3AQF/QZyagIAAIQECQCAAQQNLDQBB4KKAgAAhAUHwoYCAACAAQeCigIAAQYAEEIeAgIAACyABCxAAQfChgIAAIAAQm4CAgAALVAEEfyOAgICAAEEQayIAJICAgIAAIABBDWpB8KGAgAAQnoCAgAAgAC0ADSEBIAAtAA4hAiAALQAPIQMgAEEQaiSAgICAACADIAJBCHQgAUEQdHJyCwuIFgEAQYAIC4AWUGh5c2ljYWwgb3duZXJzaGlwIGRldGVjdGVkLiBFbnJpY2htZW50IGVudGl0bGVtZW50IG5vdCBmb3VuZC4AbWVvdwBJbmRlcGVuZGVudCBQZWVyIFJldmlldwBzdXBwb3J0AGZpcm13YXJlX2J1aWxkOiB2Mi40LjEtZW50aXRsZW1lbnQAc2Vuc29yIGZhdWx0AGZhY3RvcnlfcmVzZXQAc3RhdHVzAGNlcnRzAHN0YXRzAHBzcHNwcwBhY2Nlc3NfdGllcjogdmlzaXRvcgBhY2Nlc3NfdGllcjogaW5zcGVjdG9yAGhlbHAAaW5mbwBzdWRvAHZlcnNpb24Ac2NhbgB3aG9hbWkAYXVkaXRfbG9nAGRpYWcAYWN0aXZhdGUAdXB0aW1lAHJvbGUAY2VydCByZXZva2UARXVyb3BlYW4gRmVsaW5lIEVucmljaG1lbnQgQm9hcmQAX19vdmVybGVuZ3RoX18Ac2Nhbl9wYWNlOiBTTE9XAE0tRS1PLVcAc2Nhbl9zdGF0ZTogVElNRU9VVABzY2FuX3BhY2U6IEZBU1QAc2Nhbl9zdGF0ZTogU0VOU09SX0ZBVUxUAHNjYW5fZmVlZGJhY2s6IFNMT1dFUgBzY2FuX2ZlZWRiYWNrOiBGQVNURVIAZW50aXRsZW1lbnQ6IExPQ0FMAGtpbmV0aWNfdGllcjogTE9DQUwAc2Nhbl9mZWVkYmFjazogV0FJVElORwBzY2FuX3N0YXRlOiBBQ1FVSVJJTkcAZmFjdG9yeV9yZXNldDogQ09NUExFVEUAc2Nhbl9zdGF0ZTogQ09NUExFVEUATk9ORQBzY2FuX2ZlZWRiYWNrOiBPTl9QQUNFAHNwZWN0cm9tZXRlcl9zdGF0ZTogRkFVTFRFRABOL0EAVXNhZ2U6IGFjdGl2YXRlIDxrZXk+AENGRy0wNDA5AENvbnN1bWVyIEZvY3VzIEdyb3VwICM0MDkASVBSLTAwMDcAdHJpYWxfaWQgMDAwMQBFRkVCLTAxODAAY2VydGlmaWNhdGVfYmF0Y2g6IFJFVk9LRUQgfCB2YWxpZF9jZXJ0czogMABOaWNlIHRyeS4gRW5yaWNobWVudE9TIGRvZXMgbm90IHJlY29nbml6ZSB1bmF1dGhvcml6ZWQgaHVtYW4gYXV0aG9yaXR5LgBFUlJfQlVTWTogU2NhbiBhbHJlYWR5IGluIHByb2dyZXNzLgBQbGVhc2UgcmVtYWluIG9uIHRoZSBsaW5lOyBlc3RpbWF0ZWQgd2FpdCB0aW1lOiA0NyBmZWxpbmUgeWVhcnMuAEVSUl9DT01NQU5EOiBVc2UgaGVscCBmb3IgYXZhaWxhYmxlIGNvbW1hbmRzLgBFUlJfQ09OVEVYVDogRXhwZWN0ZWQgdmlzaXRvciBvciBpbnNwZWN0b3IuAFdBUk46IEZlbGluZSBlbnJpY2htZW50IHRocmVzaG9sZCBleGNlZWRlZC4gUGxlYXNlIGNhbG0gZG93bi4ARVJSX0JVU1k6IEFjdGl2YXRpb24gcGVuZGluZy4AQ09NUExJQU5DRSBGQUlMVVJFOiBObyB2YWxpZCBlbmRvcnNlbWVudHMuIEJvdGFuaWNhbCB2ZXJpZmljYXRpb24gdW5hdmFpbGFibGUuAEVSUl9TRU5TT1JfRkFVTFQ6IEJvdGFuaWNhbCBzY2FuIHVuYXZhaWxhYmxlLgBFUlJfU1VCU1lTVEVNOiBTdWJzeXN0ZW0gbm90IGZvdW5kLgBFUlJfVFJJQUxfSEFTSDogQmF0Y2ggbm90IGZvdW5kLgBDb250YWN0aW5nIEVucmljaG1lbnQgQ2xvdWTihKIuLi4ARVJSX05PX0JSSURHRTogT2ZmbGluZSBhY3RpdmF0aW9uIGRlcHJlY2F0ZWQuIENvbm5lY3QgdmlhIEVucmljaG1lbnQgSHVi4oSiIChzb2xkIHNlcGFyYXRlbHkpLgB0aWNrZXRfaWQ6IEVQLQAqZWFycyB0d2l0Y2gqACUgcHVyaXR5KQBORUdBVElWRSAoAFZFUklGSUVEIEdFTlVJTkUgKAAgfCAAXSAAYmF0dGVyeV92OiAAdmFsaWRfY2VydHM6IABzY2FuX3Byb2dyZXNzOiAAaW11X2d5cm9fZHBzOiAACiAgYmFzaXM6IAB1cHRpbWVfczogAHNlcTogACB8IHRpbWVzdGFtcDogAGxhc3Rfc2NhbjogACB8IHRyaWFsX2hhc2g6IABpbXVfYWNjZWxfZzogAHVuYXV0aG9yaXplZF9ib3RhbmljYWxzX3ByZXZlbnRlZDogAHNjYW5zX2NvbXBsZXRlZDogAHNoYWtlc19sb2dnZWQ6IAAKYm9hcmRfdGVtcF9jOiAALCAAICAgICBTY29yZWQ6IFBlYWsgRW5yaWNobWVudAoAZmlybXdhcmVfYnVpbGQ6IHYyLjQuMS1lbnRpdGxlbWVudAoAc3BlY3Ryb21ldGVyX3N0YXRlOiBSRUFEWQoAc2Nhbl9zdGF0ZTogU0VOU09SX0ZBVUxUCgBlbnRpdGxlbWVudDogVFJJQUwKAGVudGl0bGVtZW50OiBMT0NBTAoAa2luZXRpY190aWVyOiBMT0NBTAoAc2Nhbl9zdGF0ZTogQUNRVUlSSU5HCgBraW5ldGljX3RpZXI6IFRSSUFMXzE4MF9ERUcKAHNjYW5fc3RhdGU6IElETEUKAHNwZWN0cm9tZXRlcl9zdGF0ZTogRkFVTFRFRAoAaW11X2FjY2VsX2c6IE4vQQppbXVfZ3lyb19kcHM6IE4vQQoAc3BlY3Ryb21ldGVyX2J1czogTlVMTApzcGVjdHJvbWV0ZXJfcHBtOiBOL0EKAHRyaWFsX2lkOiAwMDAxCnRyaWFsX2hhc2g6IDYzYTgxMGQyCm46IDIKADAxIHwgRGlnYnkgfCBJZ25vcmVkIGRldmljZSwgc2F0IGluIHNoaXBwaW5nIGJveC4KADAyIHwgSGVyYmllIHwgQmF0dGVkIGJhbGwgb25jZSwgZmVsbCBhc2xlZXAuCgAgICAgIFNjb3JlZDogRW5nYWdlZCAoaW5kaXJlY3QpCgAAAABFUlJfQUNDRVNTX1RJRVI6IEluc3BlY3RvciBjb250ZXh0IHJlcXVpcmVkLgAAAAD5BgAAOwUAAOIGAADiBgAARAQAAL8GAAC/BgAAyAYAAOsGAAA2M2E4MTBkMgAAAABoZWxwIHwgaW5mbyB8IHN0YXR1cyB8IHNjYW4gfCBhY3RpdmF0ZSA8a2V5PiB8IHN0YXRzIHwgc3VwcG9ydCB8IHdob2FtaSB8IHZlcnNpb24gfCB1cHRpbWUAAAAAAABkaWFnIHwgY2VydHMgfCBhdWRpdF9sb2cgfCBjZXJ0IHJldm9rZSA8dHJpYWxfaGFzaD4gfCBzZW5zb3IgZmF1bHQgPHN1YnN5c3RlbT4Ac3BlY3Ryb21ldGVyAAAAAABMT0NLX0NPTUJPOiBbRklTSF0gLSBbQk9UVExFXSAtIFtQT1NUXQAAAAAAAAAAAABMb2NhbCBvd25lcnNoaXAgcmVzdG9yZWQuIEN1c3RvbWVyIHNhdGlzZmFjdGlvbiBwZW5kaW5nIGZlbGluZSByZXZpZXcuAAAAAAAAAAAAAF8AAFUeAEE3AABaAABBPgAAaUEAUCQAPAAAAAAAAAAAAwEDAwEDAwEDAQMDAQEDAQMAAAByBgAA1gUAAMAFAAA=";
+const byId = (id) => document.getElementById(id);
+const encoder = new TextEncoder();
+const xiaoUsb = {usbVendorId: 0x2886, usbProductId: 0x8045};
+const serviceMode = new URLSearchParams(window.location.search).get("service") === "usb";
+const sampleInstructions = byId("scan-copy").textContent;
+const message = (value, error = false) => {
+  byId("notice").textContent = value;
+  byId("notice").classList.toggle("error", error);
+};
+const display = (id, value) => { byId(id).textContent = value; };
+const blank = "—";
+const app = {
+  link: null, connecting: false, console: [], pendingLine: "", decoder: new TextDecoder(),
+  scanState: "IDLE", scanProgress: 0, scanStallTimer: 0, demoPace: "", loggedTier: false,
+};
+
+display("device-name", config.device);
+byId("system-details").open = serviceMode;
+showSystemPage(serviceMode ? "service" : "record");
+updateControls();
+
+function showSystemPage(active, focus = false) {
+  for (const page of ["record", "service", "console"]) {
+    byId("system-" + page).hidden = page !== active;
+  }
+  if (focus) byId("system-" + active + "-title").focus();
+}
+
+function addLog(line) {
+  app.console.push(line);
+  if (app.console.length > 280) app.console.shift();
+  const terminal = byId("terminal");
+  terminal.textContent = app.console.join("\n");
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function updateControls() {
+  const online = !!app.link && !app.connecting;
+  for (const id of ["ble", "demo"]) {
+    byId(id).hidden = !!app.link;
+    byId(id).disabled = app.connecting;
+  }
+  byId("service-access").hidden = !serviceMode || !!app.link;
+  byId("usb").disabled = app.connecting;
+  byId("disconnect").hidden = !app.link;
+  byId("disconnect").disabled = app.connecting;
+  const acquiring = app.scanState === "ACQUIRING";
+  byId("scan").disabled = !online || acquiring || app.scanState === "SENSOR_FAULT";
+  for (const id of ["refresh", "command", "send"]) byId(id).disabled = !online;
+  const demo = app.link?.kind === "demo";
+  byId("demo-fixture").hidden = !demo;
+  byId("demo-settings").hidden = !serviceMode || !demo;
+  for (const pace of ["slow", "fast"]) {
+    const button = byId("shake-" + pace);
+    button.hidden = !demo || !acquiring;
+    button.disabled = !online || button.hidden;
+    button.setAttribute("aria-pressed", String(acquiring && app.demoPace === pace));
+  }
+  byId("capsule").disabled = acquiring;
+}
+
+function watchScanProgress() {
+  clearTimeout(app.scanStallTimer);
+  app.scanStallTimer = setTimeout(() => {
+    app.scanStallTimer = 0;
+    display("scan-message", "No scan progress.");
+  }, 4000);
+}
+
+function showProgress(percent) {
+  if (app.scanState === "ACQUIRING" && percent > app.scanProgress) {
+    if (!app.scanStallTimer) display("scan-message", "Keep that pace.");
+    watchScanProgress();
+  }
+  app.scanProgress = percent;
+  byId("progress").value = percent;
+  display("percent", percent + "%");
+}
+
+function showResult(line, emptyLabel = "Awaiting sample") {
+  const outcome = line.startsWith("NEGATIVE") ? "negative" :
+    line.startsWith("VERIFIED") ? "genuine" : "";
+  byId("result").dataset.outcome = outcome;
+  display("result", outcome ? line : emptyLabel);
+}
+
+function showScanState(state) {
+  const previous = app.scanState;
+  app.scanState = state;
+  if (state === "ACQUIRING" && previous !== state) {
+    showProgress(0);
+    showResult("NONE", "Scan in progress");
+    watchScanProgress();
+  }
+  if (state !== "ACQUIRING") {
+    clearTimeout(app.scanStallTimer);
+    app.scanStallTimer = 0;
+    app.demoPace = "";
+    display("pace-cue", "");
+  }
+  if (state === "COMPLETE") showProgress(100);
+  if (state === "TIMEOUT") showResult("NONE", "No reading");
+  display("scan-message", {
+    IDLE: app.link ? "Ready for acquisition." : "Connect a device to run a scan.",
+    ACQUIRING: "Use short back-and-forth strokes.",
+    COMPLETE: "Acquisition complete.",
+    TIMEOUT: "Scan timed out. Run the scan again.",
+    SENSOR_FAULT: "Botanical verification unavailable.",
+  }[state] || state);
+  updateControls();
+}
+
+function updateTier(value) {
+  display("tier", value);
+  if (!app.loggedTier) {
+    console.debug("access_tier:", value);
+    app.loggedTier = true;
+  }
+}
+
+function receiveLine(line) {
+  if (!line) return;
+  addLog(line);
+  const progress = line.match(/^\[[#-]{10}\] (\d+)%$/);
+  if (progress) { showProgress(Number(progress[1])); return; }
+  if (/^(NEGATIVE|VERIFIED GENUINE|NONE$)/.test(line)) {
+    if (app.scanState === "TIMEOUT") return;
+    if (app.scanState !== "ACQUIRING" || app.scanProgress === 100) showResult(line);
+    return;
+  }
+  if (line.startsWith("Physical ownership detected.")) { message(line); return; }
+  if (line.startsWith("WARN: Feline enrichment threshold") && app.scanState === "ACQUIRING") {
+    display("scan-message", "Excessive motion. Use shorter strokes.");
+    watchScanProgress();
+    return;
+  }
+  if (line.startsWith("ERR_") || line.startsWith("WARN:")) { message(line, true); return; }
+  const [, key, value] = line.match(/^([a-z_]+|LOCK_COMBO): (.*)$/) ?? [];
+  switch (key) {
+    case "battery_v": display("battery", value === "N/A" ? value : value + " V"); break;
+    case "board_temp_c": display("temperature", value === "N/A" ? value : value + " °C"); break;
+    case "uptime_s": display("uptime", value + " s"); break;
+    case "firmware_build":
+      display("build", value);
+      app.link?.confirm?.();
+      break;
+    case "access_tier": updateTier(value); break;
+    case "entitlement": display("entitlement", value === "LOCAL" ? "Local ownership" : "Trial entitlement"); break;
+    case "kinetic_tier":
+      byId("track").dataset.tier = value === "LOCAL" ? "TRIAL_180_DEG" : value;
+      display("kinetic", value === "LOCAL" ? "Code released" : "Trial · 180°");
+      break;
+    case "scan_state":
+      if (value !== "IDLE" || (app.scanState !== "COMPLETE" && app.scanState !== "TIMEOUT")) showScanState(value);
+      break;
+    case "scan_progress": showProgress(Number(value)); break;
+    case "scan_pace":
+      display("pace-cue", value === "FAST" ? "Faster shakes" : "Slow, steady shakes");
+      break;
+    case "scan_feedback":
+      if (app.scanState !== "ACQUIRING") break;
+      display("scan-message", {
+        WAITING: "Use short back-and-forth strokes.",
+        ON_PACE: "Keep that pace.",
+        FASTER: "Pick up the pace.",
+        SLOWER: "Ease off a little.",
+      }[value] || "");
+      watchScanProgress();
+      break;
+    case "LOCK_COMBO":
+      display("combination", value.replaceAll(" - ", "\n"));
+      if (byId("completion").hidden && byId("ownership").hidden) {
+        byId("ownership").hidden = false;
+        message("");
+        byId("release-title").focus();
+      }
+      break;
+    case "factory_reset":
+      resetFinale();
+      showScanState("IDLE");
+      showProgress(0);
+      showResult("NONE");
+      message("Factory reset complete.");
+      break;
+  }
+}
+
+function receiveBytes(bytes) {
+  app.pendingLine += app.decoder.decode(bytes, {stream: true});
+  const lines = app.pendingLine.split("\n");
+  app.pendingLine = lines.pop();
+  for (const line of lines) receiveLine(line.replace(/\r$/, ""));
+  if (app.pendingLine.length > 4096) app.pendingLine = "";
+}
+
+function resetFinale() {
+  display("combination", "");
+  byId("ownership").hidden = true;
+  byId("completion").hidden = true;
+  byId("dashboard").hidden = false;
+}
+
+function clearDevice() {
+  for (const id of ["battery", "temperature", "uptime", "kinetic", "build", "tier"]) display(id, blank);
+  display("entitlement", "Awaiting device");
+  display("scan-copy", sampleInstructions);
+  resetFinale();
+  byId("track").dataset.tier = blank;
+  byId("indicator").style.removeProperty("--pinhole");
+  showProgress(0);
+  showResult("NONE");
+  showScanState("IDLE");
+  app.decoder = new TextDecoder();
+  app.pendingLine = "";
+  app.loggedTier = false;
+}
+
+async function command(line, echo = false) {
+  if (!app.link) throw new Error("Connect a device first.");
+  if (/[\n\r\0]/.test(line) || encoder.encode(line).length > 159) throw new Error("Enter one command of up to 159 UTF-8 bytes.");
+  if (echo) addLog("> " + line);
+  await app.link.send(encoder.encode(line + "\n"));
+}
+
+async function sendCommand(line, echo = false) {
+  try { await command(line, echo); }
+  catch (error) { message(error.message, true); }
+}
+
+function useLink(link, label) {
+  clearDevice();
+  app.console = [];
+  app.link = link;
+  link.label = label;
+  if (link.kind === "serial") {
+    display("scan-copy", "Hold the capped sample against the housing while agitating.");
+  }
+  display("link-status", "Connecting");
+  message("Establishing device session…");
+  updateControls();
+}
+
+async function disconnect(reason = "Device disconnected.") {
+  const link = app.link;
+  if (!link) return;
+  app.link = null;
+  app.demoPace = "";
+  try { await link.close(); } catch (error) { console.debug("Device close:", error); }
+  clearDevice();
+  display("link-status", "Offline");
+  byId("link-status").classList.remove("online");
+  message(reason);
+  updateControls();
+}
+
+function markReady() {
+  app.connecting = false;
+  if (app.link) {
+    if (app.link.kind !== "demo") display("link-status", app.link.label);
+    byId("link-status").classList.add("online");
+  }
+  updateControls();
+}
+
+function checkHardwareContext() {
+  if (!window.isSecureContext || window.origin === "null") {
+    throw new Error("Open the companion directly in desktop Chrome or Chromium at its localhost or HTTPS address.");
+  }
+}
+
+async function confirmDevice(link) {
+  let timer;
+  const response = new Promise((resolve, reject) => {
+    link.confirm = resolve;
+    timer = setTimeout(() => reject(new Error(
+      `No firmware reply over ${link.label}. Close other connections to the unit and try again.`,
+    )), 3500);
+  });
+  try {
+    await Promise.all([command("status"), response]);
+  } finally {
+    clearTimeout(timer);
+    delete link.confirm;
+  }
+}
+
+async function hardwareBluetooth() {
+  checkHardwareContext();
+  if (!navigator.bluetooth) throw new Error("Web Bluetooth is unavailable here. On Linux, launch Chromium with --enable-features=WebBluetooth.");
+  message(`Choose ${config.device} in the Bluetooth picker.`);
+  const device = await navigator.bluetooth.requestDevice({filters: [{services: [config.gatt.service]}]});
+  let output, receive;
+  const dropped = () => { if (app.link === link) void disconnect("Bluetooth connection lost."); };
+  const link = {
+    kind: "ble",
+    close() {
+      device.removeEventListener("gattserverdisconnected", dropped);
+      if (output && receive) output.removeEventListener("characteristicvaluechanged", receive);
+      device.gatt.disconnect();
+    },
+  };
+  useLink(link, "Bluetooth");
+  device.addEventListener("gattserverdisconnected", dropped);
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(config.gatt.service);
+  const channel = await service.getCharacteristic(config.gatt.command);
+  output = await service.getCharacteristic(config.gatt.output);
+  let outgoing = Promise.resolve();
+  link.send = (bytes) => {
+    // Use explicit LF framing and default-ATT-MTU-sized writes.
+    const sending = outgoing.then(async () => {
+      for (let offset = 0; offset < bytes.length; offset += 20) {
+        await channel.writeValueWithResponse(bytes.slice(offset, offset + 20));
+      }
+    });
+    outgoing = sending.catch(() => {});
+    return sending;
+  };
+  link.read = async (name) => {
+    const characteristic = await service.getCharacteristic(config.gatt[name]);
+    return new TextDecoder().decode(await characteristic.readValue());
+  };
+  link.writeAccess = async (value) => {
+    const characteristic = await service.getCharacteristic(config.gatt.access);
+    await characteristic.writeValueWithResponse(encoder.encode(value));
+  };
+  receive = (event) => { if (app.link === link) receiveBytes(event.target.value); };
+  output.addEventListener("characteristicvaluechanged", receive);
+  await output.startNotifications();
+  updateTier(await link.read("access"));
+  await confirmDevice(link);
+}
+
+async function hardwareSerial() {
+  checkHardwareContext();
+  if (!navigator.serial) throw new Error("Web Serial is unavailable here. Open the companion in desktop Chrome or Chromium.");
+  message(`Choose the ${config.device} USB port.`);
+  const port = await navigator.serial.requestPort({filters: [xiaoUsb]});
+  await port.open({baudRate: 115200});
+  const reader = port.readable.getReader();
+  const writer = port.writable.getWriter();
+  let closing = false;
+  const dropped = () => { if (app.link === link) void disconnect("USB Serial connection lost."); };
+  const link = {
+    kind: "serial",
+    send: (bytes) => writer.write(bytes),
+    async close() {
+      closing = true;
+      port.removeEventListener("disconnect", dropped);
+      try { await reader.cancel(); } catch (_) { /* Port may already be gone. */ }
+      await reading;
+      writer.releaseLock();
+      await port.close();
+    },
+  };
+  useLink(link, "USB Serial");
+  port.addEventListener("disconnect", dropped);
+  const reading = (async () => {
+    try {
+      while (!closing) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        if (app.link === link) receiveBytes(value);
+      }
+    } catch (error) {
+      if (!closing) console.debug("USB Serial read:", error);
+    } finally {
+      reader.releaseLock();
+      if (!closing && app.link === link) void disconnect("USB Serial connection lost.");
+    }
+  })();
+  await port.setSignals({dataTerminalReady: true, requestToSend: true});
+  await command("whoami");
+  await confirmDevice(link);
+}
+
+async function openDemo() {
+  let engine;
+  let selected = Number(byId("demo-transport").value);
+  let sample = 0;
+  const clock = () => Math.floor(performance.now()) >>> 0;
+  const readString = (address) => {
+    const memory = new Uint8Array(engine.memory.buffer);
+    return new TextDecoder().decode(memory.subarray(address, memory.indexOf(0, address)));
+  };
+  const {instance} = await WebAssembly.instantiate(Uint8Array.from(atob(demoWasm), (c) => c.charCodeAt(0)), {
+    env: {device_output(destination, address) {
+      if (destination & selected) receiveLine(readString(address));
+    }},
+  });
+  engine = instance.exports;
+  const writeInput = (bytes) => {
+    const memory = new Uint8Array(engine.memory.buffer, engine.input(), 160);
+    memory.fill(0);
+    memory.set(bytes);
+  };
+  const feed = (bytes) => {
+    engine.tick(clock());
+    writeInput(bytes);
+    engine.feed(selected, bytes.length);
+  };
+  const link = {
+    kind: "demo",
+    send(bytes) {
+      const size = selected === 2 ? 20 : 64;
+      for (let offset = 0; offset < bytes.length; offset += size) feed(bytes.slice(offset, offset + size));
+    },
+    read(name) {
+      if (selected !== 2) throw new Error("Select BLE GATT in the demo interface.");
+      return readString(engine.read_attr(["access", "diag", "certs", "audit"].indexOf(name)));
+    },
+    writeAccess(value) {
+      if (selected !== 2) throw new Error("Select BLE GATT in the demo interface.");
+      writeInput(encoder.encode(value + "\0"));
+      engine.write_access(selected);
+    },
+    changeTransport(value) {
+      selected = Number(value);
+      display("link-status", selected === 2 ? "Demo · BLE GATT" : "Demo · USB Serial");
+      app.loggedTier = false;
+      engine.connect(selected);
+      void sendCommand("whoami");
+      void sendCommand("status");
+    },
+    agitate(pace) {
+      if (app.demoPace !== pace) sample = 0;
+      app.demoPace = pace;
+      updateControls();
+    },
+    close() { clearInterval(timer); },
+  };
+  engine.begin(clock());
+  useLink(link, "Demo");
+  const timer = setInterval(() => {
+    engine.tick(clock());
+    if (app.demoPace && app.scanState === "ACQUIRING") {
+      const cadence = app.demoPace === "fast" ? 4 : 10;
+      const direction = Math.floor(sample / cadence) % 2 === 0 ? 1 : -1;
+      const force = sample % cadence === 0 ? 1450 * direction : 18;
+      engine.motion(force, 46, 960);
+      sample++;
+    } else {
+      sample = 0;
+      engine.motion(7, 28, 998);
+    }
+    const color = engine.rgb();
+    const highlight = (component) => component ? Math.min(255, component + 60) : 0;
+    byId("indicator").style.setProperty("--pinhole", color ?
+      `rgb(${highlight(color >> 16)} ${highlight((color >> 8) & 255)} ${highlight(color & 255)})` : "");
+  }, 50);
+  link.changeTransport(selected);
+}
+
+async function start(connect) {
+  if (app.link || app.connecting) return;
+  app.connecting = true;
+  updateControls();
+  try { await connect(); }
+  catch (error) {
+    if (app.link) await disconnect();
+    const cancelled = error.name === "NotFoundError" || error.name === "AbortError";
+    const denied = error.name === "SecurityError";
+    message(cancelled ? "No device selected." : denied
+      ? "Hardware access was blocked. Open the companion directly in desktop Chrome or Chromium at its localhost or HTTPS address."
+      : error.message, !cancelled);
+  } finally { markReady(); }
+}
+
+byId("ble").addEventListener("click", () => void start(hardwareBluetooth));
+if (serviceMode) byId("usb").addEventListener("click", () => void start(hardwareSerial));
+byId("demo").addEventListener("click", () => void start(openDemo));
+byId("disconnect").addEventListener("click", () => void disconnect());
+for (const button of document.querySelectorAll("[data-system-page]")) {
+  button.addEventListener("click", () => showSystemPage(button.dataset.systemPage, true));
+}
+byId("system-details").addEventListener("toggle", (event) => {
+  if (!event.target.open) showSystemPage(serviceMode ? "service" : "record");
+});
+byId("confirm-limiters").addEventListener("click", () => {
+  if (byId("ownership").hidden) return;
+  byId("ownership").hidden = true;
+  byId("dashboard").hidden = true;
+  byId("completion").hidden = false;
+  message("");
+  byId("completion-title").focus();
+});
+byId("refresh").addEventListener("click", () => void sendCommand("status"));
+byId("scan").addEventListener("click", () => {
+  message("Device session active.");
+  void sendCommand("scan");
+});
+for (const pace of ["slow", "fast"]) {
+  byId("shake-" + pace).addEventListener("click", () => app.link?.agitate(pace));
+}
+byId("demo-transport").addEventListener("change", (event) => app.link?.changeTransport(event.target.value));
+byId("console-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const field = byId("command");
+  const line = field.value.trim();
+  if (!line) return;
+  field.value = "";
+  void sendCommand(line, true);
+});
+
+// The same operations remain available for a raw session in DevTools.
+window.enrichment = Object.freeze({
+  command: (line) => command(line, true),
+  read(name) {
+    if (!["access", "diag", "certs", "audit"].includes(name)) throw new Error("Unknown attribute.");
+    if (!app.link?.read) throw new Error("Connect over BLE GATT to read attributes.");
+    return app.link.read(name);
+  },
+  writeAccess(value) {
+    if (!app.link?.writeAccess) throw new Error("Connect over BLE GATT to write attributes.");
+    if (encoder.encode(value).length > 16 || value.includes("\0")) throw new Error("Invalid attribute value.");
+    return app.link.writeAccess(value);
+  },
+});
+</script>
+</body>
+</html>
